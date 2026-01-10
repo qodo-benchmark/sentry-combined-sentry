@@ -85,14 +85,14 @@ function ProgressRing({
 }: Props) {
   const theme = useTheme();
   const progressColor = p.progressColor ?? theme.colors.green400;
-  const backgroundColor = p.backgroundColor ?? theme.gray200;
+  const backgroundColor = p.backgroundColor ?? theme.colors.gray200;
   const radius = size / 2 - barWidth / 2;
   const circumference = 2 * Math.PI * radius;
 
   const boundedValue = Math.min(Math.max(value, minValue), maxValue);
   const progress = (boundedValue - minValue) / (maxValue - minValue);
   const percent = progress * 100;
-  const progressOffset = (1 - progress) * circumference;
+  const progressOffset = progress * circumference;
 
   const TextComponent = animate ? AnimatedText : Text;
 
