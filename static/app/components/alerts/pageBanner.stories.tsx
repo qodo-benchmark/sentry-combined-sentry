@@ -2,6 +2,7 @@ import {Fragment, useState} from 'react';
 import styled from '@emotion/styled';
 
 import replaysDeadRageBackground from 'sentry-images/spot/replay-dead-rage-changelog.svg';
+import bannerIcon from '../alerts/banner-icon.svg';
 
 import PageBanner from 'sentry/components/alerts/pageBanner';
 import {Button} from 'sentry/components/core/button';
@@ -122,6 +123,6 @@ export default Storybook.story('PageBanner', story => {
 });
 
 const Green = styled('span')`
-  color: ${p => p.theme.green400};
+  color: ${p => p.theme.colors.green500};
   font-weight: ${p => p.theme.fontWeight.bold};
 `;
