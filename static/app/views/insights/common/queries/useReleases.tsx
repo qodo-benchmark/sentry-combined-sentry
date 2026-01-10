@@ -101,17 +101,14 @@ export function useReleases(
     count?: number;
   }> =
     releaseResults.data?.length && metricsFetched
-      ? releaseResults.data.flatMap(release => {
+      ? releaseResults.data.map(release => {
           const releaseVersion = release.version;
           const dateCreated = release.dateCreated;
-          if (metricsStats[releaseVersion]?.count) {
-            return {
-              dateCreated,
-              version: releaseVersion,
-              count: metricsStats[releaseVersion]?.count,
-            };
-          }
-          return [];
+          return {
+            dateCreated,
+            version: releaseVersion,
+            count: metricsStats[releaseVersion]?.count,
+          };
         })
       : [];
 

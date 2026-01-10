@@ -42,7 +42,7 @@ type Props = {
   triggerLabelPrefix?: string;
 };
 
-function ReleaseSelector({
+function SingleReleaseSelector({
   allOptionDescription,
   allOptionTitle,
   onChange,
@@ -64,7 +64,7 @@ function ReleaseSelector({
     details: <div>{allOptionDescription}</div>,
   });
 
-  if (defined(selectorValue)) {
+  if (defined(selectorValue) && selectorValue !== '') {
     const index = data?.findIndex(({version}) => version === selectorValue);
     const selectedRelease = defined(index) ? data?.[index] : undefined;
     let selectedReleaseSessionCount: number | undefined = undefined;
@@ -88,7 +88,7 @@ function ReleaseSelector({
   }
 
   data
-    ?.filter(({version}) => primaryRelease !== version)
+    ?.filter(({version}) => selectorValue !== version)
     .forEach(release => {
       const option = {
         value: release.version,
@@ -187,11 +187,11 @@ function getReleasesSortBy(
   return ReleasesSortOption.DATE;
 }
 
-type ReleaseComparisonSelectorProps = {
+type ReleaseSelectorProps = {
   moduleName: ModuleName;
 };
 
-export function ReleaseComparisonSelector({moduleName}: ReleaseComparisonSelectorProps) {
+export function ReleaseSelector({moduleName}: ReleaseSelectorProps) {
   const {primaryRelease} = useReleaseSelection();
   const location = useLocation();
   const navigate = useNavigate();
@@ -249,17 +249,10 @@ export function ReleaseComparisonSelector({moduleName}: ReleaseComparisonSelecto
 
   return (
     <StyledPageSelector condensed>
-      <ReleaseSelector
+      <SingleReleaseSelector
         allOptionDescription={t('Show data from all releases.')}
         allOptionTitle={t('All')}
         onChange={newValue => {
-          trackAnalytics('insights.release.select_release', {
-            organization,
-            filtered: defined(newValue.value) && newValue.value !== '',
-            type: 'primary',
-            moduleName,
-          });
-
           const updatedQuery: Record<string, string> = {
             ...location.query,
             primaryRelease: newValue.value as string,
@@ -268,6 +261,12 @@ export function ReleaseComparisonSelector({moduleName}: ReleaseComparisonSelecto
           navigate({
             ...location,
             query: updatedQuery,
+          });
+
+          trackAnalytics('insights.release.select_release', {
+            organization,
+            filtered: defined(newValue.value) && newValue.value !== '',
+            moduleName,
           });
         }}
         selectorValue={primaryRelease}

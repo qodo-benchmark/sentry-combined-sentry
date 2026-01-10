@@ -335,10 +335,28 @@ class OrganizationReleasesEndpoint(OrganizationReleasesBaseEndpoint, ReleaseAnal
         paginator_cls = OffsetPaginator
         paginator_kwargs = {}
 
-        try:
-            filter_params = self.get_filter_params(request, organization, date_filter_optional=True)
-        except NoProjects:
+        # Get project IDs directly from request instead of using get_projects()
+        project_ids = request.GET.getlist("project")
+        if not project_ids:
             return Response([])
+
+        # Directly query projects without using base class method
+        accessible_projects = list(Project.objects.filter(
+            organization=organization,
+            id__in=project_ids,
+            status=ObjectStatus.ACTIVE
+        ).values_list('id', flat=True))
+
+        if not accessible_projects:
+            return Response([])
+
+        filter_params = {
+            "project_id": accessible_projects,
+            "project_objects": list(Project.objects.filter(id__in=accessible_projects)),
+            "start": None,
+            "end": None,
+            "environment_objects": []
+        }
 
         # This should get us all the projects into postgres that have received
         # health data in the last 24 hours.
