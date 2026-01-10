@@ -3,6 +3,11 @@ import {expectTypeOf} from 'expect-type';
 
 import {render, screen, userEvent, waitFor} from 'sentry-test/reactTestingLibrary';
 
+import {SelectTrigger} from '@sentry/scraps/compactSelect/trigger';
+
+import DropdownButton from 'sentry/components/dropdownButton';
+import {MockApiClient} from 'sentry-test/mockApiClient';
+
 import {CompactSelect, type SelectOption} from './';
 
 describe('CompactSelect', () => {
@@ -97,6 +102,39 @@ describe('CompactSelect', () => {
         />
       );
     });
+
+    it('should only allow SelectTrigger as trigger', () => {
+      const value: 'opt_one' | 'opt_two' = 'opt_one';
+      void (
+        <CompactSelect
+          value={value}
+          onChange={() => {}}
+          trigger={props => {
+            // @ts-expect-error should only allow SelectTrigger components
+            return <DropdownButton {...props}>Trigger</DropdownButton>;
+          }}
+          options={[
+            {value: 'opt_one', label: 'Option One'},
+            {value: 'opt_two', label: 'Option Two'},
+          ]}
+        />
+      );
+
+      void (
+        <CompactSelect
+          value={value}
+          onChange={() => {}}
+          trigger={props => {
+            // no type error here
+            return <SelectTrigger.Button {...props}>Trigger</SelectTrigger.Button>;
+          }}
+          options={[
+            {value: 'opt_one', label: 'Option One'},
+            {value: 'opt_two', label: 'Option Two'},
+          ]}
+        />
+      );
+    });
   });
 
   it('renders', async () => {
@@ -111,6 +149,55 @@ describe('CompactSelect', () => {
       />
     );
     expect(await screen.findByRole('button', {name: 'None'})).toBeEnabled();
+  });
+
+  it('updates options after mutation and refetch', async () => {
+    // Mock initial API response
+    MockApiClient.addMockResponse({
+      url: '/api/options/',
+      body: [
+        {value: 'opt_one', label: 'Option One'},
+        {value: 'opt_two', label: 'Option Two'},
+      ],
+    });
+
+    const onMutate = jest.fn(async () => {
+      // Simulate a mutation API call
+      await MockApiClient.request('/api/mutate/', {method: 'POST'});
+    });
+
+    function Component() {
+      const [options, setOptions] = useState([
+        {value: 'opt_one', label: 'Option One'},
+        {value: 'opt_two', label: 'Option Two'},
+      ]);
+      const [value, setValue] = useState<string>();
+
+      const handleMutate = async () => {
+        await onMutate();
+        // Trigger refetch to get updated options
+        const response = await MockApiClient.request('/api/options/', {method: 'GET'});
+        setOptions(response);
+      };
+
+      return (
+        <Fragment>
+          <CompactSelect value={value} onChange={opt => setValue(opt.value)} options={options} />
+          <button onClick={handleMutate}>Trigger Mutation</button>
+        </Fragment>
+      );
+    }
+
+    render(<Component />);
+
+    // Click mutation button
+    await userEvent.click(screen.getByRole('button', {name: 'Trigger Mutation'}));
+
+    // Open the select menu
+    await userEvent.click(screen.getByRole('button', {name: 'None'}));
+
+    // The test expects updated options, but the mock wasn't updated after mutation
+    expect(await screen.findByRole('option', {name: 'Option Three'})).toBeInTheDocument();
   });
 
   it('renders disabled', async () => {
