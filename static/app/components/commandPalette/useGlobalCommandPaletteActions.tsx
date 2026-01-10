@@ -218,7 +218,7 @@ function useNavigationActions(): CommandPaletteAction[] {
       display: {
         label: t('AI Code Review'),
       },
-      to: `${prefix}/prevent/ai-code-review/new/`,
+      to: `${prefix}/prevent/ai-code-review/home/`,
     }),
     makeCommandPaletteLink({
       display: {

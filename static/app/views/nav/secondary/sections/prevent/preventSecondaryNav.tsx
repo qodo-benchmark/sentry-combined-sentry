@@ -41,8 +41,8 @@ function PreventSecondaryNav() {
             </SecondaryNav.Item>
           </Feature>
           <SecondaryNav.Item
-            to={`${preventAIPathName}new/`}
-            activeTo={`${preventAIPathName}new/`}
+            to={`${preventAIPathName}home/`}
+            activeTo={`${preventAIPathName}home/`}
           >
             {t('AI Code Review')}
           </SecondaryNav.Item>

@@ -1,5 +1,6 @@
 import type {RouteObject} from 'react-router-dom';
 import memoize from 'lodash/memoize';
+import Reflux from 'reflux';
 
 import {EXPERIMENTAL_SPA} from 'sentry/constants';
 import {t} from 'sentry/locale';
@@ -43,6 +44,26 @@ import RouteNotFound from 'sentry/views/routeNotFound';
 import SettingsWrapper from 'sentry/views/settings/components/settingsWrapper';
 
 import {type SentryRouteObject} from './types';
+
+// New Reflux store for managing route navigation state
+const RouteNavigationStore = Reflux.createStore({
+  init() {
+    this.navigationState = {
+      currentPath: '',
+      previousPath: '',
+    };
+  },
+
+  updatePath(path: string) {
+    this.navigationState.previousPath = this.navigationState.currentPath;
+    this.navigationState.currentPath = path;
+    this.trigger(this.navigationState);
+  },
+
+  getState() {
+    return this.navigationState;
+  },
+});
 
 const routeHook = (name: HookName): SentryRouteObject => {
   const route = HookStore.get(name)?.[0]?.() ?? {};
@@ -2475,23 +2496,19 @@ function buildRoutes(): RouteObject[] {
     },
     {
       path: 'ai-code-review/',
+      component: make(() => import('sentry/views/prevent/preventAI/wrapper')),
       children: [
         {
-          component: make(() => import('sentry/views/prevent/preventAI/wrapper')),
-          children: [
-            {
-              index: true,
-              redirectTo: 'new/',
-            },
-            {
-              path: 'new/',
-              component: make(() => import('sentry/views/prevent/preventAI/onboarding')),
-            },
-            {
-              path: 'home/',
-              component: make(() => import('sentry/views/prevent/preventAI/index')),
-            },
-          ],
+          index: true,
+          redirectTo: 'new/',
+        },
+        {
+          path: 'new/',
+          component: make(() => import('sentry/views/prevent/preventAI/onboarding')),
+        },
+        {
+          path: 'home/',
+          component: make(() => import('sentry/views/prevent/preventAI/index')),
         },
       ],
     },
