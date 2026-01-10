@@ -1,5 +1,4 @@
 import {Fragment, useMemo} from 'react';
-import {css} from '@emotion/react';
 import styled from '@emotion/styled';
 import {VisuallyHidden} from '@react-aria/visually-hidden';
 
@@ -245,17 +244,12 @@ const DropdownButton = styled(Button)`
   border: none;
   padding: 0;
   height: unset;
-  border-radius: 20px;
+  border-radius: ${p => p.theme.radius.md};
   box-shadow: none;
 
-  ${p =>
-    // Chonk tags have a smaller border radius, so we need make sure it matches.
-    p.theme.isChonk &&
-    css`
-      > span > div {
-        border-radius: 20px;
-      }
-    `}
+  > span > div {
+    border-radius: ${p => p.theme.radius.md};
+  }
 `;
 
 const StyledTag = styled(Tag)`
