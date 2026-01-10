@@ -32,8 +32,8 @@ describe('Link', () => {
 
   it('links render as <a> with href', () => {
     // eslint-disable-next-line no-restricted-syntax
-    render(<Link to="https://www.sentry.io/">Link</Link>);
-    expect(screen.getByText('Link')).toHaveAttribute('href', 'https://www.sentry.io/');
+    const {getByText} = render(<Link to="https://www.sentry.io/">Link</Link>);
+    expect(getByText('Link')).toHaveAttribute('href', 'https://www.sentry.io/');
   });
 });
 
