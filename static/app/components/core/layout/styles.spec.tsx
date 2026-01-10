@@ -1,16 +1,13 @@
 import {ThemeProvider} from '@emotion/react';
-import {ThemeFixture} from 'sentry-fixture/theme';
 
 import {act, renderHook} from 'sentry-test/reactTestingLibrary';
 
-import {
-  useActiveBreakpoint,
-  useResponsivePropValue,
-  type Breakpoint,
-  type Responsive,
-} from './styles';
+import type {BreakpointSize} from 'sentry/utils/theme';
+import {lightTheme} from 'sentry/utils/theme/theme';
 
-const theme = ThemeFixture();
+import {useActiveBreakpoint, useResponsivePropValue, type Responsive} from './styles';
+
+const theme = lightTheme;
 
 // Mock window.matchMedia
 const mockMatchMedia = (matches: boolean) => ({
@@ -32,7 +29,9 @@ const createWrapper = () => {
 };
 
 // Helper to set up media query mocks for specific breakpoints
-const setupMediaQueries = (breakpointMatches: Partial<Record<Breakpoint, boolean>>) => {
+const setupMediaQueries = (
+  breakpointMatches: Partial<Record<BreakpointSize, boolean>>
+) => {
   const originalMatchMedia = window.matchMedia;
 
   window.matchMedia = jest.fn((query: string) => {
@@ -46,7 +45,7 @@ const setupMediaQueries = (breakpointMatches: Partial<Record<Breakpoint, boolean
     )?.[0];
 
     const matches = breakpointName
-      ? (breakpointMatches[breakpointName as Breakpoint] ?? false)
+      ? (breakpointMatches[breakpointName as BreakpointSize] ?? false)
       : false;
 
     return mockMatchMedia(matches);
