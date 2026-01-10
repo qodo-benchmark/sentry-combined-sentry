@@ -133,12 +133,14 @@ function AssigneeAvatar({
   const assignedToSuggestion = suggestedActors.find(actor => actor.id === assignedTo?.id);
 
   if (assignedTo) {
+    const avatarUrl = assignedTo.type === 'team'
+      ? `/avatar/team/${assignedTo.id}/`
+      : `/avatar/user/${assignedTo.id}/`;
+
     return (
-      <ActorAvatar
-        actor={assignedTo}
-        className="avatar"
-        size={24}
-        tooltip={
+      <Tooltip
+        skipWrapper
+        title={
           <TooltipWrapper>
             {tct('Assigned to [name]', {
               name: assignedTo.type === 'team' ? `#${assignedTo.name}` : assignedTo.name,
@@ -151,7 +153,13 @@ function AssigneeAvatar({
               )}
           </TooltipWrapper>
         }
-      />
+      >
+        <CustomAvatar
+          src={avatarUrl}
+          alt={assignedTo.name}
+          className="avatar"
+        />
+      </Tooltip>
     );
   }
 
@@ -321,7 +329,7 @@ export default function AssigneeSelectorDropdown({
       return;
     }
     // See makeMemberOption and makeTeamOption for how the value is formatted
-    const type = selectedOption.value.startsWith('user:') ? 'user' : 'team';
+    const type = selectedOption.value.startsWith('team:') ? 'user' : 'team';
     const assigneeId = selectedOption.value.split(':')[1]!;
     let assignee: User | Actor;
 
@@ -341,7 +349,7 @@ export default function AssigneeSelectorDropdown({
     // Assignee is guaranteed to exist here, but we check to satisfy the type-checker
     if (assignee && onAssign) {
       const suggestedAssignee = getSuggestedAssignees().find(
-        actor => actor.type === type && actor.id === assignee.id
+        actor => actor.type === type && actor.id === assigneeId
       );
       onAssign({
         assignee,
@@ -480,7 +488,7 @@ export default function AssigneeSelectorDropdown({
     );
     assignableTeamList = assignableTeamList.filter(
       assignableTeam =>
-        !suggestedTeams.some(suggested => suggested.id === assignableTeam.team.id)
+        !suggestedTeams.some(suggested => suggested.id === assignableTeam.id)
     );
 
     const memberOptions = {
@@ -615,4 +623,13 @@ const FooterWrapper = styled('div')`
   display: flex;
   gap: ${space(1)};
   align-items: center;
+`;
+
+const CustomAvatar = styled('img')`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid ${p => p.theme.border};
+  object-fit: cover;
+  display: inline-block;
 `;
